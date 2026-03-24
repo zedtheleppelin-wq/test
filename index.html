@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🌈 FENSTERSEITE · TÜRSEITE · Kein Platz bleibt gleich</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+        }
+        body {
+            background: linear-gradient(145deg, #1e3c2c 0%, #2a5a3a 100%);
+            min-height: 100vh;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .card {
+            background: rgba(255, 248, 235, 0.9);
+            backdrop-filter: blur(4px);
+            border-radius: 3rem 3rem 2rem 2rem;
+            box-shadow: 0 25px 40px rgba(0,0,0,0.5), inset 0 0 0 2px #e4cd9e;
+            padding: 30px 30px 40px;
+            max-width: 1400px;
+            width: 100%;
+        }
+        h1 {
+            text-align: center;
+            margin: 0 0 10px;
+            font-weight: 400;
+            font-size: 2.4rem;
+            letter-spacing: 2px;
+            color: #f7e9c3;
+            text-shadow: 3px 3px 0 #3f2b15, 5px 5px 0 #00000055;
+        }
+        .sub {
+            text-align: center;
+            color: #dbc68e;
+            margin-bottom: 30px;
+            font-style: italic;
+        }
+        .rule-banner {
+            background: #f5cd7a;
+            color: #1d3b1d;
+            text-align: center;
+            padding: 10px;
+            border-radius: 50px;
+            margin-bottom: 20px;
+            font-weight: bold;
+            border: 2px solid #9e7d4e;
+        }
+        .control-panel {
+            background: #5f7b6e;
+            border-radius: 60px;
+            padding: 20px 30px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 25px;
+            margin-bottom: 30px;
+            box-shadow: inset 0 2px 10px #2e4a3a, 0 8px 0 #2c4a38;
+            border-bottom: 3px solid #e9d29b;
+        }
+        .input-group {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            background: #ebdbbd;
+            padding: 5px 20px 5px 25px;
+            border-radius: 40px;
+            box-shadow: inset 0 2px 8px #7b6b4e, 0 4px 0 #5e4e36;
+        }
+        .input-group label {
+            font-weight: 600;
+            color: #2d3e2d;
+            font-size: 1.3rem;
+        }
+        .input-group input {
+            font-size: 1.5rem;
+            width: 80px;
+            text-align: center;
+            border: none;
+            background: #fef6e6;
+            border-radius: 30px;
+            padding: 8px 0;
+            font-weight: 700;
+            color: #1f472b;
+            box-shadow: inset 0 2px 6px #bba88b;
+            border: 1px solid #ffe6b3;
+        }
+        button {
+            background: #f5cd7a;
+            border: none;
+            font-size: 1.3rem;
+            font-weight: bold;
+            padding: 12px 25px;
+            border-radius: 40px;
+            cursor: pointer;
+            color: #2b482b;
+            box-shadow: 0 7px 0 #9e7d4e, 0 8px 12px black;
+            transition: 0.07s linear;
+            letter-spacing: 1px;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            border: 1px solid #ffecb3;
+        }
+        button:active {
+            transform: translateY(6px);
+            box-shadow: 0 2px 0 #9e7d4e, 0 5px 10px black;
+        }
+        button.timer-active {
+            background: #ff8c8c;
+            color: #2d1a1a;
+        }
+        .stats {
+            background: #382e22d0;
+            border-radius: 40px;
+            padding: 10px 28px;
+            color: #ffefcf;
+            font-weight: 600;
+            font-size: 1.2rem;
+            backdrop-filter: blur(4px);
+        }
+        .timer-display {
+            background: #1f3629;
+            border-radius: 50px;
+            padding: 8px 25px;
+            font-size: 2rem;
+            font-weight: 700;
+            color: #f5cd7a;
+            text-shadow: 0 2px 0 #9e7d4e;
+            font-family: 'Courier New', monospace;
+            letter-spacing: 5px;
+            min-width: 180px;
+            text-align: center;
+            border: 2px solid #f5cd7a;
+        }
+        .timer-display.warning {
+            color: #ff6b6b;
+            animation: pulse 1s infinite;
+        }
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.7; }
+            100% { opacity: 1; }
+        }
+        .progress-bar {
+            width: 100%;
+            height: 20px;
+            background: #2d3e2d;
+            border-radius: 30px;
+            margin: 20px 0;
+            overflow: hidden;
+            box-shadow: inset 0 2px 5px black;
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #f5cd7a, #f5e6b3);
+            width: 0%;
+            transition: width 0.3s;
+            border-radius: 30px;
+        }
+        .tables-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px 50px;
+            justify-content: center;
+            margin: 30px 0 20px;
+        }
+        .table-wrapper {
+            flex: 1 1 450px;
+            min-width: 420px;
+            background: #8b7a60c0;
+            border-radius: 70px 70px 30px 30px;
+            padding: 20px 20px 35px;
+            box-shadow: 0 20px 0 #4d4232, inset 0 0 0 4px #c9af7b;
+            backdrop-filter: blur(2px);
+        }
+        .table-title {
+            text-align: center;
+            font-size: 2rem;
+            font-weight: 300;
+            color: #fef1cf;
+            margin: 0 0 5px;
+            text-transform: uppercase;
+            letter-spacing: 5px;
+            text-shadow: 2px 2px 0 #4d4232;
+        }
+        .table-subtitle {
+            text-align: center;
+            font-size: 1.2rem;
+            color: #ffe6b3;
+            margin-top: -5px;
+            margin-bottom: 15px;
+            font-style: italic;
+        }
+        .table-length {
+            text-align: center;
+            font-size: 1.1rem;
+            background: #4f6a5a;
+            display: inline-block;
+            padding: 4px 25px;
+            margin: 0 auto 15px;
+            border-radius: 30px;
+            color: #efe2bc;
+        }
+        .seating-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        .row {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        .seat {
+            width: 75px;
+            height: 75px;
+            border-radius: 20px 20px 8px 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 8px 0 #7a684a, 0 5px 15px black;
+            font-weight: 700;
+            font-size: 1.5rem;
+            transition: 0.2s;
+            border-bottom: 4px solid #dbb056;
+            cursor: help;
+        }
+        .seat.sitting-out {
+            background: #5c5c5c;
+            color: #e0e0e0;
+            box-shadow: 0 8px 0 #2f2f2f, 0 5px 15px black;
+            border-bottom: 4px solid #a09b8b;
+            font-style: italic;
+        }
+        .seat .nr {
+            font-size: 1.6rem;
+            line-height: 1.2;
+            font-weight: 800;
+            text-shadow: 0 2px 3px rgba(0,0,0,0.3);
+        }
+        .seat .label {
+            font-size: 0.7rem;
+            opacity: 0.8;
+            text-transform: uppercase;
+        }
+        .verification-panel {
+            background: #2d4a3b;
+            border-radius: 30px;
+            padding: 20px 30px;
+            margin-top: 30px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            color: #ffefcf;
+        }
+        .check-pair {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            background: #1f3629;
+            padding: 10px 25px;
+            border-radius: 50px;
+            flex-wrap: wrap;
+        }
+        .check-pair input {
+            width: 70px;
+            padding: 10px;
+            text-align: center;
+            border-radius: 30px;
+            border: none;
+            font-weight: bold;
+            font-size: 1.2rem;
+            background: #fcf0d5;
+        }
+        .result-badge {
+            background: #4f6a5a;
+            padding: 12px 30px;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 1.2rem;
+            min-width: 280px;
+            text-align: center;
+            border: 2px solid #f5cd7a;
+        }
+        .movement-info {
+            background: #1f3629;
+            border-radius: 20px;
+            padding: 5px 15px;
+            margin-top: 10px;
+            color: #ffefcf;
+            font-size: 0.9rem;
+            display: inline-block;
+        }
+    </style>
+</head>
+<body>
+<div class="card">
+    <h1>🌈 FENSTERSEITE · TÜRSEITE 🌈</h1>
+    <div class="sub">Minimale Bewegung · Kein Platz bleibt gleich · Jedes Paar einmal</div>
+
+    <div class="rule-banner">
+        ⚡ WICHTIG: Nach jeder Runde muss jede Person ihren Platz verlassen (niemand sitzt zwei Runden hintereinander auf dem exakt gleichen Sitz).
+    </div>
+
+    <div class="control-panel">
+        <div class="input-group">
+            <label>👥 Anzahl:</label>
+            <input type="number" id="participantCount" min="2" max="20" value="20" step="1">
+        </div>
+        <button id="initBtn">🔄 Neu starten</button>
+        <button id="nextRoundBtn">▶️ nächste Runde</button>
+        <button id="timerBtn">⏱️ Timer 3min</button>
+        <div id="timerDisplay" class="timer-display">03:00</div>
+        <div class="stats">
+            <span id="roundDisplay">Runde 1/19</span> &nbsp;|&nbsp;
+            <span id="pairedCounter">0 / 190 Paare</span>
+        </div>
+    </div>
+
+    <!-- Fortschrittsbalken -->
+    <div class="progress-bar">
+        <div id="progressFill" class="progress-fill" style="width: 0%"></div>
+    </div>
+
+    <!-- Tische -->
+    <div id="tablesDyn" class="tables-container"></div>
+
+    <!-- Info -->
+    <div id="infoBox" class="info-text" style="text-align: center; background: #456b54; padding: 15px; border-radius: 50px; margin: 20px 0;">
+        ⚡ Jede Farbe = eine Person · Bei ungerader Zahl: <span style="background: #5c5c5c; color: white; padding: 3px 10px; border-radius: 20px;">grauer Platz</span> = ausgesetzt
+    </div>
+
+    <!-- Verifikation -->
+    <div class="verification-panel">
+        <div class="check-pair">
+            <span>🔍 Prüfe Paar:</span>
+            <input type="number" id="checkP1" min="1" max="20" value="1" placeholder="P1">
+            <span style="font-size: 1.5rem;">&</span>
+            <input type="number" id="checkP2" min="1" max="20" value="6" placeholder="P2">
+            <button id="checkPairBtn" style="font-size: 1.2rem; padding: 10px 25px;">prüfen</button>
+        </div>
+        <div id="pairResult" class="result-badge">
+            ⏳ Paar 1 & 6 prüfen
+        </div>
+    </div>
+    <div id="movementMessage" class="movement-info"></div>
+</div>
+
+<script>
+    (function() {
+        // ------ Zentraler Zustand ------
+        let participants = [];
+        let tables = [];
+        let currentRound = 0;
+        let history = new Set();               // bereits gesehene Paare
+        let totalPossiblePairs = 0;
+        let maxRounds = 0;
+        let n = 20;
+        
+        // Speichert für jede Person die letzte Position: { index, side, table? eigentlich index reicht }
+        // index: 0..9 (0-4 Tisch1, 5-9 Tisch2), side: 0 = unten, 1 = oben
+        let lastPositions = new Map();
+        
+        // Timer-Variablen
+        let timerInterval = null;
+        let timerSeconds = 180;
+        let timerRunning = false;
+        
+        // Farben
+        const personColors = [
+            '#FF6B6B', '#4ECDC4', '#FFD93D', '#6BCB77', '#9D65C9',
+            '#FF8C42', '#5D9B9B', '#E67E8F', '#86A789', '#D49B3B',
+            '#6A4C93', '#FFA07A', '#5F9EA0', '#B5838D', '#7C9D8E',
+            '#E5989B', '#B56576', '#6D597A', '#B0A1BA', '#EAAC8B'
+        ];
+
+        // UI
+        const participantInput = document.getElementById('participantCount');
+        const initBtn = document.getElementById('initBtn');
+        const nextBtn = document.getElementById('nextRoundBtn');
+        const timerBtn = document.getElementById('timerBtn');
+        const timerDisplay = document.getElementById('timerDisplay');
+        const roundSpan = document.getElementById('roundDisplay');
+        const pairedSpan = document.getElementById('pairedCounter');
+        const progressFill = document.getElementById('progressFill');
+        const tablesDiv = document.getElementById('tablesDyn');
+        const checkP1 = document.getElementById('checkP1');
+        const checkP2 = document.getElementById('checkP2');
+        const checkBtn = document.getElementById('checkPairBtn');
+        const pairResult = document.getElementById('pairResult');
+        const movementMessage = document.getElementById('movementMessage');
+
+        // Timer-Funktionen
+        function formatTime(seconds) {
+            const mins = Math.floor(seconds / 60);
+            const secs = seconds % 60;
+            return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+        }
+
+        function updateTimerDisplay() {
+            timerDisplay.textContent = formatTime(timerSeconds);
+            if (timerSeconds <= 30) timerDisplay.classList.add('warning');
+            else timerDisplay.classList.remove('warning');
+        }
+
+        function startTimer() {
+            if (timerInterval) clearInterval(timerInterval);
+            timerSeconds = 180;
+            timerRunning = true;
+            timerBtn.classList.add('timer-active');
+            timerBtn.textContent = '⏸️ Timer stopp';
+            updateTimerDisplay();
+            
+            timerInterval = setInterval(() => {
+                if (timerSeconds > 0) {
+                    timerSeconds--;
+                    updateTimerDisplay();
+                    if (timerSeconds === 0) {
+                        clearInterval(timerInterval);
+                        timerInterval = null;
+                        timerRunning = false;
+                        timerBtn.classList.remove('timer-active');
+                        timerBtn.textContent = '⏱️ Timer 3min';
+                        timerDisplay.textContent = '03:00';
+                        // Piepton
+                        try {
+                            const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                            const oscillator = audioCtx.createOscillator();
+                            oscillator.type = 'sine';
+                            oscillator.frequency.setValueAtTime(880, audioCtx.currentTime);
+                            oscillator.connect(audioCtx.destination);
+                            oscillator.start();
+                            oscillator.stop(audioCtx.currentTime + 0.3);
+                        } catch (e) {}
+                        alert('⏰ 3 Minuten sind um! Nächste Runde?');
+                    }
+                }
+            }, 1000);
+        }
+
+        function stopTimer() {
+            if (timerInterval) clearInterval(timerInterval);
+            timerInterval = null;
+            timerRunning = false;
+            timerBtn.classList.remove('timer-active');
+            timerBtn.textContent = '⏱️ Timer 3min';
+            timerSeconds = 180;
+            timerDisplay.textContent = '03:00';
+            timerDisplay.classList.remove('warning');
+        }
+
+        function toggleTimer() {
+            timerRunning ? stopTimer() : startTimer();
+        }
+
+        // Hilfsfunktionen
+        function makePair(a, b) {
+            return a < b ? `${a}-${b}` : `${b}-${a}`;
+        }
+
+        function getPersonColor(personId) {
+            return personColors[(personId - 1) % personColors.length];
+        }
+
+        // Round-Robin Paare für Runde (1-basiert)
+        function getPairsForRound(round) {
+            const isEven = n % 2 === 0;
+            const effectiveN = isEven ? n : n + 1; // Dummy = effectiveN (also n+1)
+            let others = [];
+            for (let i = 2; i <= effectiveN; i++) others.push(i);
+            // Rotation nach rechts
+            for (let r = 1; r < round; r++) {
+                const last = others.pop();
+                others.unshift(last);
+            }
+            const order = [1, ...others];
+            
+            const pairs = [];
+            for (let i = 0; i < effectiveN; i += 2) {
+                const a = order[i];
+                const b = order[i+1];
+                if (a <= n && b <= n) {
+                    pairs.push([a, b]);
+                } else if (a <= n) {
+                    pairs.push([a, null]); // a sitzt aus (weil b Dummy)
+                } else if (b <= n) {
+                    pairs.push([null, b]); // b sitzt aus
+                } else {
+                    pairs.push([null, null]); // sollte nicht vorkommen
+                }
+            }
+            return pairs;
+        }
+
+        // Berechnet die Kosten für ein Paar an einem bestimmten Index (0-9) mit beiden Orientierungen,
+        // unter der Bedingung, dass keine Person auf ihrem vorherigen exakt gleichen Platz sitzt.
+        function computeCostWithMoveConstraint(pair, index, prevPositions) {
+            const [a, b] = pair;
+            const orientations = [];
+            orientations.push({ unten: a, oben: b });
+            if (b !== null) orientations.push({ unten: b, oben: a });
+            
+            let bestCost = Infinity;
+            let bestOrientation = null;
+            
+            for (const o of orientations) {
+                let cost = 0;
+                let valid = true;
+                
+                // Prüfe für a
+                if (a !== null && prevPositions.has(a)) {
+                    const prev = prevPositions.get(a);
+                    // Wenn gleicher Index und gleiche Seite -> verboten
+                    if (prev.index === index && prev.side === 0 && o.unten === a) valid = false;
+                    if (prev.index === index && prev.side === 1 && o.oben === a) valid = false;
+                    if (valid) {
+                        const indexDiff = Math.abs(prev.index - index);
+                        const sideDiff = (prev.side === 0 && o.unten === a) ? 0 : (prev.side === 1 && o.oben === a) ? 0 : 1;
+                        cost += indexDiff + sideDiff;
+                    }
+                }
+                
+                // Prüfe für b
+                if (b !== null && prevPositions.has(b) && valid) {
+                    const prev = prevPositions.get(b);
+                    if (prev.index === index && prev.side === 0 && o.unten === b) valid = false;
+                    if (prev.index === index && prev.side === 1 && o.oben === b) valid = false;
+                    if (valid) {
+                        const indexDiff = Math.abs(prev.index - index);
+                        const sideDiff = (prev.side === 0 && o.unten === b) ? 0 : (prev.side === 1 && o.oben === b) ? 0 : 1;
+                        cost += indexDiff + sideDiff;
+                    }
+                }
+                
+                if (valid && cost < bestCost) {
+                    bestCost = cost;
+                    bestOrientation = o;
+                }
+            }
+            return { cost: bestCost, orientation: bestOrientation };
+        }
+
+        // Ordnet Paare den Plätzen (Indices 0-9) zu, unter der Bedingung, dass niemand auf dem gleichen Platz sitzt.
+        function assignPairsWithMoveConstraint(pairs, prevPositions) {
+            const numPairs = pairs.length; // Anzahl der Paare (<=10)
+            const availableIndices = []; // 0..9
+            for (let i = 0; i < 10; i++) availableIndices.push(i);
+            
+            const result = Array(10).fill(null).map(() => [null, null]);
+            
+            // Falls keine Vorgänger (erste Runde), einfach sequentiell zuweisen
+            if (prevPositions.size === 0) {
+                for (let i = 0; i < numPairs; i++) {
+                    const pair = pairs[i];
+                    result[i][0] = pair[0];
+                    result[i][1] = pair[1];
+                }
+                return result;
+            }
+            
+            // Kopie der Paare zum Bearbeiten
+            const pairsList = pairs.map((p, idx) => ({ pair: p, originalIdx: idx }));
+            const assignedIndices = new Set();
+            
+            // Hilfsfunktion: Finde das Paar mit den geringsten minimalen Kosten, das noch nicht zugewiesen ist
+            while (pairsList.length > 0) {
+                let bestPairIdx = -1;
+                let bestIndex = -1;
+                let bestOrientation = null;
+                let bestCost = Infinity;
+                
+                for (let pIdx = 0; pIdx < pairsList.length; pIdx++) {
+                    const { pair } = pairsList[pIdx];
+                    for (const i of availableIndices) {
+                        if (assignedIndices.has(i)) continue;
+                        const { cost, orientation } = computeCostWithMoveConstraint(pair, i, prevPositions);
+                        if (orientation !== null && cost < bestCost) {
+                            bestCost = cost;
+                            bestPairIdx = pIdx;
+                            bestIndex = i;
+                            bestOrientation = orientation;
+                        }
+                    }
+                }
+                
+                if (bestPairIdx === -1) {
+                    // Keine gültige Zuordnung gefunden – das sollte nicht passieren, aber falls doch:
+                    console.warn("Keine gültige Zuordnung gefunden – erzwinge mit niedrigsten Kosten (ignoriere Move-Constraint)");
+                    // Fallback: suche ohne Move-Constraint
+                    let fallbackCost = Infinity;
+                    let fallbackPairIdx = -1;
+                    let fallbackIndex = -1;
+                    let fallbackOrientation = null;
+                    for (let pIdx = 0; pIdx < pairsList.length; pIdx++) {
+                        const { pair } = pairsList[pIdx];
+                        for (const i of availableIndices) {
+                            if (assignedIndices.has(i)) continue;
+                            // einfache Kostenberechnung ohne Move-Constraint
+                            for (const o of [{ unten: pair[0], oben: pair[1] }, { unten: pair[1], oben: pair[0] }]) {
+                                let cost = 0;
+                                if (pair[0] !== null && prevPositions.has(pair[0])) {
+                                    const prev = prevPositions.get(pair[0]);
+                                    cost += Math.abs(prev.index - i) + (prev.side === 0 && o.unten === pair[0] ? 0 : 1);
+                                }
+                                if (pair[1] !== null && prevPositions.has(pair[1])) {
+                                    const prev = prevPositions.get(pair[1]);
+                                    cost += Math.abs(prev.index - i) + (prev.side === 0 && o.unten === pair[1] ? 0 : 1);
+                                }
+                                if (cost < fallbackCost) {
+                                    fallbackCost = cost;
+                                    fallbackPairIdx = pIdx;
+                                    fallbackIndex = i;
+                                    fallbackOrientation = o;
+                                }
+                            }
+                        }
+                    }
+                    if (fallbackPairIdx !== -1) {
+                        bestPairIdx = fallbackPairIdx;
+                        bestIndex = fallbackIndex;
+                        bestOrientation = fallbackOrientation;
+                        movementMessage.innerText = "⚠️ Konnte nicht allen einen neuen Platz geben – minimiere Bewegung.";
+                    } else {
+                        // wirklich nichts – dann abbrechen
+                        alert("Fehler: Keine Zuordnung möglich");
+                        return result;
+                    }
+                }
+                
+                // Zuweisen
+                const { pair } = pairsList[bestPairIdx];
+                result[bestIndex][0] = bestOrientation.unten;
+                result[bestIndex][1] = bestOrientation.oben;
+                assignedIndices.add(bestIndex);
+                pairsList.splice(bestPairIdx, 1);
+            }
+            
+            return result;
+        }
+
+        // Baut aus der Zuordnung (Array 10 x [unten, oben]) die Tische
+        function buildTablesFromAssignment(assignment) {
+            const tisch1 = { name: 'FENSTERSEITE', seats: Array(10).fill(null) };
+            const tisch2 = { name: 'TÜRSEITE', seats: Array(10).fill(null) };
+            
+            for (let i = 0; i < 5; i++) {
+                const pair = assignment[i];
+                tisch1.seats[i] = pair[0];
+                tisch1.seats[i+5] = pair[1];
+            }
+            for (let i = 5; i < 10; i++) {
+                const j = i - 5;
+                const pair = assignment[i];
+                tisch2.seats[j] = pair[0];
+                tisch2.seats[j+5] = pair[1];
+            }
+            return [tisch1, tisch2];
+        }
+
+        // Aktualisiert lastPositions aus der aktuellen Sitzordnung
+        function updateLastPositionsFromTables() {
+            lastPositions.clear();
+            for (let t = 0; t < tables.length; t++) {
+                const table = tables[t];
+                const seats = table.seats;
+                for (let i = 0; i < 10; i++) {
+                    const person = seats[i];
+                    if (person !== null) {
+                        // Bestimme Index (0-9) und Seite
+                        let index, side;
+                        if (t === 0) { // Tisch1
+                            if (i < 5) {
+                                index = i;
+                                side = 0;
+                            } else {
+                                index = i - 5;
+                                side = 1;
+                            }
+                        } else { // Tisch2
+                            if (i < 5) {
+                                index = i + 5;
+                                side = 0;
+                            } else {
+                                index = i - 5 + 5; // eigentlich i (weil i>=5), aber wir wollen Index 5-9
+                                index = i; // i von 5 bis 9
+                                side = 1;
+                            }
+                        }
+                        lastPositions.set(person, { index, side });
+                    }
+                }
+            }
+        }
+
+        // Nächste Runde berechnen
+        function goToNextRound() {
+            if (!participants.length) return;
+            if (currentRound >= maxRounds) {
+                alert("🎉 Alle Runden gespielt! Jede Begegnung fand genau einmal statt.");
+                return;
+            }
+            
+            const nextRound = currentRound + 1;
+            const pairs = getPairsForRound(nextRound);
+            
+            // Paare in History eintragen
+            for (const [a, b] of pairs) {
+                if (a !== null && b !== null) {
+                    history.add(makePair(a, b));
+                }
+            }
+            
+            // Vorherige Positionen für Bewegung
+            const prevPositions = new Map(lastPositions);
+            
+            // Zuordnung mit Move-Constraint
+            const assignment = assignPairsWithMoveConstraint(pairs, prevPositions);
+            
+            // Neue Tische
+            tables = buildTablesFromAssignment(assignment);
+            
+            // LastPositions aktualisieren
+            updateLastPositionsFromTables();
+            
+            currentRound = nextRound;
+            updateStats();
+            renderTables();
+            
+            // Prüfen, ob jemand sitzen geblieben ist (zur Sicherheit)
+            let stuck = false;
+            for (const [person, pos] of lastPositions) {
+                if (prevPositions.has(person)) {
+                    const prev = prevPositions.get(person);
+                    if (prev.index === pos.index && prev.side === pos.side) {
+                        console.warn(`Person ${person} sitzt auf dem gleichen Platz!`);
+                        stuck = true;
+                    }
+                }
+            }
+            if (stuck) {
+                movementMessage.innerText = "⚠️ Achtung: Mindestens eine Person sitzt auf dem gleichen Platz wie in der Vorrunde!";
+            } else {
+                movementMessage.innerText = "✅ Alle haben den Platz gewechselt.";
+            }
+        }
+
+        // Initialisierung
+        function buildInitialTables(nVal) {
+            n = nVal;
+            participants = [];
+            for (let i = 1; i <= n; i++) participants.push(i);
+            
+            totalPossiblePairs = n * (n - 1) / 2;
+            const isEven = n % 2 === 0;
+            maxRounds = isEven ? n - 1 : n;
+            
+            const pairs = getPairsForRound(1);
+            
+            history.clear();
+            for (const [a, b] of pairs) {
+                if (a !== null && b !== null) history.add(makePair(a, b));
+            }
+            
+            lastPositions.clear();
+            // Erste Runde: sequentielle Zuordnung
+            const assignment = Array(10).fill(null).map(() => [null, null]);
+            for (let i = 0; i < pairs.length; i++) {
+                assignment[i][0] = pairs[i][0];
+                assignment[i][1] = pairs[i][1];
+            }
+            tables = buildTablesFromAssignment(assignment);
+            updateLastPositionsFromTables();
+            
+            currentRound = 1;
+            updateStats();
+            renderTables();
+            
+            checkP1.max = n;
+            checkP2.max = n;
+            pairResult.innerText = "⏳ Prüfen Sie ein Paar";
+            movementMessage.innerText = "Erste Runde – alle Plätze sind neu.";
+            stopTimer();
+        }
+
+        // Rendern
+        function renderTables() {
+            if (!tables || tables.length === 0) return;
+            let html = '';
+
+            for (let tIdx = 0; tIdx < tables.length; tIdx++) {
+                const table = tables[tIdx];
+                const seats = table.seats;
+                const half = 5;
+                const unten = seats.slice(0, half);
+                const oben = seats.slice(half);
+
+                html += `<div class="table-wrapper">`;
+                html += `<div class="table-title">${table.name}</div>`;
+                html += `<div class="table-subtitle">${tIdx === 0 ? '🌞 hell & warm' : '🚪 nah am Ausgang'}</div>`;
+                html += `<div class="seating-grid">`;
+                html += `<div class="row">`;
+                for (let i = 0; i < half; i++) html += renderSeat(oben[i]);
+                html += `</div>`;
+                html += `<div class="row">`;
+                for (let i = 0; i < half; i++) html += renderSeat(unten[i]);
+                html += `</div>`;
+                html += `</div>`;
+                html += `<div class="table-length">${half} Paarplätze</div>`;
+                html += `</div>`;
+            }
+            tablesDiv.innerHTML = html;
+        }
+
+        function renderSeat(personId) {
+            if (personId === null || personId === undefined) {
+                return `<div class="seat sitting-out"><span class="label">AUS</span><span class="nr">—</span></div>`;
+            }
+            const color = getPersonColor(personId);
+            const textColor = '#1d3b1d';
+            return `<div class="seat" style="background: ${color}; border-bottom: 4px solid #7a684a;">
+                        <span class="nr" style="color: ${textColor};">${personId}</span>
+                        <span class="label" style="color: ${textColor};">Platz</span>
+                    </div>`;
+        }
+
+        function updateStats() {
+            roundSpan.innerText = `Runde ${currentRound}/${maxRounds}`;
+            const uniquePairs = history.size;
+            pairedSpan.innerText = `${uniquePairs} / ${totalPossiblePairs} Paare`;
+            const progress = totalPossiblePairs > 0 ? (uniquePairs / totalPossiblePairs) * 100 : 0;
+            progressFill.style.width = progress + '%';
+        }
+
+        function checkPair(a, b) {
+            if (a === b) return "🔸 Gleiche Person – kein Paar";
+            if (a > participants.length || b > participants.length) return "⚠️ Person nicht vorhanden";
+            const pair = makePair(a, b);
+            return history.has(pair) ? `✅ Ja, ${a} & ${b} saßen bereits gegenüber` : `❌ Nein, ${a} & ${b} waren noch nicht zusammen`;
+        }
+
+        // Event-Listener
+        initBtn.addEventListener('click', () => {
+            n = parseInt(participantInput.value, 10);
+            if (isNaN(n) || n < 2) n = 2;
+            if (n > 20) n = 20;
+            participantInput.value = n;
+            buildInitialTables(n);
+        });
+
+        nextBtn.addEventListener('click', () => {
+            if (!tables.length) buildInitialTables(parseInt(participantInput.value, 10) || 20);
+            else goToNextRound();
+        });
+
+        timerBtn.addEventListener('click', toggleTimer);
+
+        checkBtn.addEventListener('click', () => {
+            const p1 = parseInt(checkP1.value, 10);
+            const p2 = parseInt(checkP2.value, 10);
+            if (isNaN(p1) || isNaN(p2)) {
+                pairResult.innerText = "⚠️ Bitte gültige Nummern eingeben";
+                return;
+            }
+            pairResult.innerText = checkPair(p1, p2);
+        });
+
+        window.addEventListener('load', () => buildInitialTables(20));
+
+        participantInput.addEventListener('change', function() {
+            let v = parseInt(this.value, 10);
+            if (v > 20) this.value = 20;
+            if (v < 2) this.value = 2;
+        });
+    })();
+</script>
+</body>
+</html>
